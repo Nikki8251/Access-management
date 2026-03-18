@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero — Access Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f7;--sur:#fff;--sur2:#f9f9fa;--sur3:#f0f0f2;
+  --bdr:#e5e5e8;--bdr2:#d0d0d4;
+  --tx:#1d1d1f;--t2:#6e6e73;--t3:#aeaeb2;
+  --pri:#2563eb;--pribg:#eff6ff;
+  --grn:#16a34a;--grnbg:#f0fdf4;--grnbd:#bbf7d0;
+  --red:#dc2626;--redbg:#fef2f2;--redbd:#fecaca;
+  --amb:#d97706;--ambbg:#fffbeb;--ambbd:#fde68a;
+  --blu:#2563eb;--blubg:#eff6ff;--blubd:#bfdbfe;
+  --pur:#7e22ce;--purbg:#fdf4ff;
+  --r:8px;--rs:6px;
+  --font:'Inter',system-ui,sans-serif;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --sh2:0 2px 8px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);font-size:13px;line-height:1.5;min-height:100vh}
+button,select,input{font-family:var(--font)}
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sb{width:220px;flex-shrink:0;background:var(--tx);display:flex;flex-direction:column}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:9px}
+.sb-mark{width:28px;height:28px;background:var(--pri);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.sb-name{font-size:15px;font-weight:600;color:#fff}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.3);margin-top:1px}
+.sb-nav{padding:10px 0;flex:1;overflow-y:auto}
+.sb-sec{font-size:10px;font-weight:500;color:rgba(255,255,255,.25);letter-spacing:.8px;text-transform:uppercase;padding:10px 16px 4px}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 16px;cursor:pointer;color:rgba(255,255,255,.45);font-size:12.5px;transition:all .12s;border-left:2px solid transparent;user-select:none}
+.ni:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)}
+.ni.on{background:rgba(255,255,255,.08);color:#fff;border-left-color:rgba(255,255,255,.5)}
+.ni-ico{font-size:13px;width:16px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:500;background:var(--red);color:#fff}
+.nbadge.a{background:var(--amb)}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:8px}
+.u-av{width:26px;height:26px;border-radius:50%;background:var(--pribg);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.u-nm{font-size:12px;font-weight:500;color:rgba(255,255,255,.7)}
+.u-rl{font-size:10px;color:rgba(255,255,255,.28)}
+
+/* Main */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--bdr);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between}
+.ph{font-size:15px;font-weight:600}
+.ps{font-size:11px;color:var(--t3)}
+.tb-r{display:flex;gap:8px;align-items:center}
+.content{padding:20px 24px;flex:1}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .12s;line-height:1.4;background:none}
+.btn:active{transform:scale(.98)}
+.btn-pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn-pri:hover{background:#1d4ed8}
+.btn-def{background:var(--sur);color:var(--tx);border-color:var(--bdr2)}
+.btn-def:hover{background:var(--sur3)}
+.btn-ok{background:var(--grnbg);color:var(--grn);border-color:var(--grnbd)}
+.btn-ok:hover{background:#dcfce7}
+.btn-ng{background:var(--redbg);color:var(--red);border-color:var(--redbd)}
+.btn-ng:hover{background:#fee2e2}
+.btn-warn{background:var(--ambbg);color:var(--amb);border-color:var(--ambbd)}
+.btn-warn:hover{background:#fef3c7}
+.btn-sm{padding:4px 9px;font-size:11px}
+
+/* Card */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.ch{padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ct{font-size:13px;font-weight:600}
+.cs{font-size:11px;color:var(--t3);margin-top:1px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.sc{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.sl{font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.sv{font-size:26px;font-weight:700;line-height:1;margin-bottom:3px}
+.sn{font-size:11px;color:var(--t3)}
+.sn.g{color:var(--grn)}.sn.r{color:var(--red)}.sn.a{color:var(--amb)}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;font-weight:500;color:var(--t3);padding:9px 12px;text-align:left;border-bottom:1px solid var(--bdr);white-space:nowrap;background:var(--sur2)}
+.tbl th.ctr{text-align:center}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--sur2)}
+.tbl tbody tr{cursor:default}
+
+/* Chips */
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.c-b{background:var(--blubg);color:var(--blu)}
+.c-g{background:var(--grnbg);color:var(--grn)}
+.c-r{background:var(--redbg);color:var(--red)}
+.c-a{background:var(--ambbg);color:var(--amb)}
+.c-gr{background:var(--sur3);color:var(--t2)}
+.c-p{background:var(--purbg);color:var(--pur)}
+
+/* Access dots */
+.dot{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;cursor:default;margin:auto}
+.dot-a{background:var(--redbg);color:var(--red)}
+.dot-w{background:var(--grnbg);color:var(--grn)}
+.dot-r{background:var(--blubg);color:var(--blu)}
+.dot-n{background:var(--sur3);color:var(--t3)}
+.dot-crm{font-size:7.5px}
+
+/* Avatar */
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.av-lg{width:36px;height:36px;font-size:12px}
+.pc{display:flex;align-items:center;gap:9px}
+
+/* Team colors */
+.t-IT{background:#dbeafe;color:#1e40af}
+.t-Finance{background:#d1fae5;color:#065f46}
+.t-SalesKR{background:#fef3e2;color:#92600a}
+.t-SalesBR{background:#fce7f3;color:#831843}
+.t-SalesLA{background:#d1fae5;color:#166534}
+.t-SalesMN{background:#fff7ed;color:#7c4a00}
+.t-SalesNZ{background:#f1f5f9;color:#334155}
+.t-Operation{background:#f5f3ff;color:#5b21b6}
+.t-HR{background:#fce7f3;color:#831843}
+.t-Management{background:#fef3e2;color:#92600a}
+.t-Content{background:#fdf4ff;color:#7e22ce}
+.t-External{background:#f5f5f5;color:#555}
+
+/* System icon */
+.sico{width:22px;height:22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;border:1px solid var(--bdr);background:var(--sur2);margin-bottom:2px}
+.snm{font-size:9px;color:var(--t3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
+
+/* Alert */
+.alert{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:var(--rs);margin-bottom:14px;font-size:12px}
+.al-w{background:var(--ambbg);color:var(--amb);border:1px solid var(--ambbd)}
+.al-i{background:var(--blubg);color:var(--blu);border:1px solid var(--blubd)}
+.al-g{background:var(--grnbg);color:var(--grn);border:1px solid var(--grnbd)}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid var(--bdr);padding:0 16px}
+.tab{padding:8px 12px;font-size:12px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;white-space:nowrap;user-select:none}
+.tab:hover{color:var(--tx)}
+.tab.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:500}
+
+/* Legend */
+.legend{display:flex;gap:12px;align-items:center}
+.li{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2)}
+.ld{width:9px;height:9px;border-radius:50%}
+
+/* Off board cards */
+.og{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.ecard{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .12s;border-left:3px solid var(--bdr);box-shadow:var(--sh)}
+.ecard:hover{border-color:var(--bdr2)}
+.ecard.sel{border-left-color:var(--pri)}
+.ecard.rh{border-left-color:var(--red)}
+.ecard.rm{border-left-color:var(--amb)}
+.ec-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ec-nm{font-size:13px;font-weight:600}
+.ec-rl{font-size:11px;color:var(--t3);margin-top:1px}
+.ec-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.ec-meta{display:flex;gap:14px}
+.ecm{font-size:11px;color:var(--t3)}
+.ecmv{color:var(--t2);font-weight:500}
+
+/* Checklist */
+.cli{display:flex;align-items:flex-start;gap:10px;padding:11px 16px;border-bottom:1px solid var(--bdr);transition:background .1s}
+.cli:last-child{border-bottom:none}
+.cli:hover{background:var(--sur2)}
+.cli.done{opacity:.5}
+.cl-chk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--bdr2);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;cursor:pointer;transition:all .15s;font-size:9px;color:transparent;background:var(--sur)}
+.cli.done .cl-chk{background:var(--grn);border-color:var(--grn);color:#fff}
+.cl-b{flex:1}
+.cl-t{font-size:12.5px;font-weight:500;margin-bottom:1px}
+.cl-d{font-size:11px;color:var(--t3)}
+.cl-tag{display:inline-flex;align-items:center;gap:3px;margin-top:4px;padding:1px 6px;border-radius:3px;background:var(--sur2);border:1px solid var(--bdr);font-size:10px;color:var(--t2)}
+.cl-act{margin-left:auto;flex-shrink:0;padding-left:12px;display:flex;align-items:center}
+
+/* Dept cards */
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.dc{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .12s;box-shadow:var(--sh)}
+.dc:hover{border-color:var(--bdr2);box-shadow:var(--sh2)}
+.dc.on{border-color:var(--pri)}
+.dc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dc-nm{font-size:13px;font-weight:600}
+.dc-cnt{font-size:11px;color:var(--t3)}
+.dc-tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}
+.dtag{padding:2px 6px;border-radius:3px;font-size:10px;background:var(--sur2);border:1px solid var(--bdr);color:var(--t2)}
+.dbar-w{margin-bottom:4px}
+.dbar-l{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:3px}
+.dbar{height:3px;background:var(--sur3);border-radius:2px;overflow:hidden}
+.dbar-f{height:100%;border-radius:2px;transition:width .4s}
+
+/* Member row */
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--bdr);transition:background .1s}
+.mrow:last-child{border-bottom:none}
+.mrow:hover{background:var(--sur2)}
+.mrow-sys{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:300px}
+
+/* Search */
+.sw{display:flex;gap:8px;margin-bottom:14px}
+.si{flex:1;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);padding:7px 10px;font-size:12.5px;color:var(--tx);outline:none}
+.si:focus{border-color:var(--pri)}
+.ss{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);padding:7px 10px;font-size:12px;color:var(--tx);outline:none;cursor:pointer;min-width:140px}
+.ss:focus{border-color:var(--pri)}
+
+/* Modal */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+.mbg.open{opacity:1;pointer-events:all}
+.mbox{background:var(--sur);border-radius:var(--r);width:480px;max-height:85vh;overflow-y:auto;box-shadow:var(--sh2);transform:translateY(10px) scale(.98);transition:transform .18s}
+.mbg.open .mbox{transform:none}
+.mh{padding:16px 20px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.mt{font-size:15px;font-weight:600}
+.mx{width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);background:var(--sur2);border:1px solid var(--bdr);font-size:13px;line-height:1;transition:all .12s}
+.mx:hover{color:var(--tx)}
+.mb{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.mf{padding:12px 20px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:11px;font-weight:500;color:var(--t2)}
+.fi,.fsel,.ftxt{background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);padding:7px 10px;color:var(--tx);font-family:var(--font);font-size:12.5px;outline:none;transition:border-color .12s;width:100%}
+.fi:focus,.fsel:focus,.ftxt:focus{border-color:var(--pri);background:var(--sur)}
+.ftxt{resize:none;height:65px;line-height:1.5}
+.fsel{appearance:none;cursor:pointer}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;z-index:200;background:var(--tx);color:#fff;border-radius:var(--rs);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;box-shadow:var(--sh2);transform:translateY(50px);opacity:0;transition:all .25s cubic-bezier(.34,1.56,.64,1);min-width:200px}
+.toast.show{transform:none;opacity:1}
+
+/* Views */
+.view{display:none}
+.view.on{display:block;animation:fi .15s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Access Review specific */
+.rv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.rv-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.rv-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rv-progress{height:6px;background:var(--sur3);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.rv-bar{height:100%;border-radius:3px;transition:width .5s}
+.rv-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--bdr);transition:background .1s}
+.rv-row:last-child{border-bottom:none}
+.rv-row:hover{background:var(--sur2)}
+.rv-status{display:flex;align-items:center;gap:5px;font-size:11px}
+.rv-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.timeline{padding:16px 20px}
+.tl-item{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:7px;top:16px;bottom:0;width:1px;background:var(--bdr)}
+.tl-dot{width:15px;height:15px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:1px;background:var(--sur);z-index:1}
+.tl-dot.g{border-color:var(--grn)}
+.tl-dot.a{border-color:var(--amb)}
+.tl-dot.b{border-color:var(--blu)}
+.tl-dot.gr{border-color:var(--bdr2)}
+.tl-body{}
+.tl-t{font-size:12.5px;font-weight:500}
+.tl-d{font-size:11px;color:var(--t3);margin-top:1px}
+
+/* Sales overview */
+.sales-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sur3);border-radius:10px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-mark">Z</div>
+    <div><div class="sb-name">Zero</div><div class="sb-sub">Access Management</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Overview</div>
+    <div class="ni on" data-v="matrix"><span class="ni-ico">⊞</span>Access Matrix</div>
+    <div class="ni" data-v="people"><span class="ni-ico">◎</span>People</div>
+    <div class="ni" data-v="sales"><span class="ni-ico">◈</span>Sales Overview</div>
+    <div class="sb-sec">Workflows</div>
+    <div class="ni" data-v="review"><span class="ni-ico">✓</span>Access Review<span class="nbadge a" id="nb-rv">Q1</span></div>
+    <div class="ni" data-v="offboard"><span class="ni-ico">↩</span>Offboarding<span class="nbadge" id="nb-off">2</span></div>
+    <div class="ni" data-v="requests"><span class="ni-ico">✦</span>Requests<span class="nbadge a" id="nb-req">3</span></div>
+    <div class="sb-sec">More</div>
+    <div class="ni" data-v="depts"><span class="ni-ico">◫</span>Departments</div>
+    <div class="ni" data-v="systems"><span class="ni-ico">⬡</span>Systems</div>
+    <div class="ni" data-v="audit"><span class="ni-ico">≡</span>Audit Log</div>
+  </nav>
+  <div class="sb-foot">
+    <div class="u-av">IT</div>
+    <div><div class="u-nm">IT Admin</div><div class="u-rl">it [at] zeromarkets.com</div></div>
+  </div>
+</aside>
+
+<div class="main">
+
+<!-- ACCESS MATRIX -->
+<div id="view-matrix" class="view on">
+  <div class="topbar">
+    <div><div class="ph">Access Matrix</div><div class="ps">All employees × all systems</div></div>
+    <div class="tb-r">
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:var(--red)"></div>Admin</div>
+        <div class="li"><div class="ld" style="background:var(--grn)"></div>Write</div>
+        <div class="li"><div class="ld" style="background:var(--blu)"></div>Read</div>
+      </div>
+      <button class="btn btn-pri" id="b-add-emp">+ Add Employee</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats">
+      <div class="sc"><div class="sl">Employees</div><div class="sv" id="st-total">0</div><div class="sn">across all teams</div></div>
+      <div class="sc"><div class="sl">Systems</div><div class="sv">15</div><div class="sn g">all monitored</div></div>
+      <div class="sc"><div class="sl">Orphaned Accounts</div><div class="sv" style="color:var(--red)">4</div><div class="sn r">no team assigned</div></div>
+      <div class="sc"><div class="sl">Next Review</div><div class="sv" style="color:var(--amb);font-size:18px">Jun 2026</div><div class="sn a">Q2 quarterly review</div></div>
+    </div>
+    <div class="alert al-w">⚠ Next quarterly access review starts <strong>Jun 1, 2026</strong> — managers will be notified 2 weeks before. <span id="go-review" style="cursor:pointer;text-decoration:underline;font-weight:600;margin-left:4px">Set up now →</span></div>
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">Employee × System Access</div><div class="cs">Hover dot for details · filter by team</div></div>
+      </div>
+      <div class="tabs" id="mx-tabs">
+        <div class="tab on" data-t="all">All</div>
+        <div class="tab" data-t="IT">IT</div>
+        <div class="tab" data-t="Finance">Finance</div>
+        <div class="tab" data-t="Operation">Operation</div>
+        <div class="tab" data-t="Content">Content</div>
+        <div class="tab" data-t="Sales-KR">Sales-KR</div>
+        <div class="tab" data-t="Sales-BR">Sales-BR</div>
+        <div class="tab" data-t="Sales-LA">Sales-LA</div>
+        <div class="tab" data-t="Management">Management</div>
+      </div>
+      <div style="overflow-x:auto"><table class="tbl" id="mtbl"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- PEOPLE -->
+<div id="view-people" class="view">
+  <div class="topbar">
+    <div><div class="ph">People</div><div class="ps">All Zero employees</div></div>
+    <div class="tb-r"><button class="btn btn-pri" id="b-add-emp2">+ Add Employee</button></div>
+  </div>
+  <div class="content">
+    <div class="sw">
+      <input class="si" id="pq" placeholder="Search name or team…">
+      <select class="ss" id="pt"><option value="">All teams</option></select>
+    </div>
+    <div class="card" id="people-card"></div>
+  </div>
+</div>
+
+<!-- SALES OVERVIEW -->
+<div id="view-sales" class="view">
+  <div class="topbar">
+    <div><div class="ph">Sales Overview</div><div class="ps">All regional sales teams</div></div>
+    <div class="tb-r"><button class="btn btn-pri" id="b-add-sales">+ Add Sales Member</button></div>
+  </div>
+  <div class="content" id="sales-content"></div>
+</div>
+
+<!-- ACCESS REVIEW -->
+<div id="view-review" class="view">
+  <div class="topbar">
+    <div><div class="ph">Access Review</div><div class="ps">Q1 2026 — Quarterly review in progress</div></div>
+    <div class="tb-r">
+      <button class="btn btn-def" id="b-rv-export">↓ Export Report</button>
+      <button class="btn btn-pri" id="b-rv-remind">Send Reminders</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats">
+      <div class="sc"><div class="sl">Review Cycle</div><div class="sv" style="font-size:18px;color:var(--pri)">Q1 2026</div><div class="sn">Due Mar 31, 2026</div></div>
+      <div class="sc"><div class="sl">Teams Completed</div><div class="sv" style="color:var(--grn)">4<span style="font-size:14px;color:var(--t3)">/9</span></div><div class="sn g">44% done</div></div>
+      <div class="sc"><div class="sl">Flags Raised</div><div class="sv" style="color:var(--red)">7</div><div class="sn r">need remediation</div></div>
+      <div class="sc"><div class="sl">Next Review</div><div class="sv" style="font-size:18px;color:var(--amb)">Q2 2026</div><div class="sn a">starts Jun 1, 2026</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:16px">
+      <div>
+        <!-- Team review status -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="ch"><div><div class="ct">Team Review Status</div><div class="cs">Each manager reviews their own team's access</div></div></div>
+          <div id="rv-teams"></div>
+        </div>
+
+        <!-- Flagged items -->
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">Flagged Items</div><div class="cs">Permissions that need remediation</div></div>
+            <span class="chip c-r">7 open</span>
+          </div>
+          <div id="rv-flags"></div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="card">
+        <div class="ch"><div class="ct">Review Timeline</div></div>
+        <div class="timeline" id="rv-timeline"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFBOARDING -->
+<div id="view-offboard" class="view">
+  <div class="topbar">
+    <div><div class="ph">Offboarding</div><div class="ps">Revoke all access when an employee leaves</div></div>
+    <div class="tb-r"><button class="btn btn-pri" id="b-start-off">+ Start Offboarding</button></div>
+  </div>
+  <div class="content">
+    <div class="stats">
+      <div class="sc"><div class="sl">Active Cases</div><div class="sv" style="color:var(--red)">2</div><div class="sn r">in progress</div></div>
+      <div class="sc"><div class="sl">Completed (30d)</div><div class="sv">5</div><div class="sn g">avg 3.8 hrs</div></div>
+      <div class="sc"><div class="sl">Pending Revocations</div><div class="sv" style="color:var(--amb)">9</div><div class="sn a">awaiting action</div></div>
+      <div class="sc"><div class="sl">Auto-revokable</div><div class="sv">6</div><div class="sn g">via SSO / API</div></div>
+    </div>
+    <div class="og" id="off-cards"></div>
+    <div class="card" id="cl-panel">
+      <div class="ch">
+        <div><div class="ct" id="cl-title">Select a case above</div><div class="cs">Complete all items before last day</div></div>
+        <button class="btn btn-ng" id="b-rev-all" style="display:none">⚡ Revoke All</button>
+      </div>
+      <div id="cl-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REQUESTS -->
+<div id="view-requests" class="view">
+  <div class="topbar">
+    <div><div class="ph">Access Requests</div><div class="ps">Pending approval</div></div>
+    <div class="tb-r"><button class="btn btn-pri" id="b-new-req">+ New Request</button></div>
+  </div>
+  <div class="content"><div class="card" id="req-card"></div></div>
+</div>
+
+<!-- DEPARTMENTS -->
+<div id="view-depts" class="view">
+  <div class="topbar">
+    <div><div class="ph">Departments</div><div class="ps">Access profiles by team</div></div>
+    <div class="tb-r"><button class="btn btn-pri" id="b-add-emp3">+ Add Employee</button></div>
+  </div>
+  <div class="content">
+    <div class="dg" id="dept-grid"></div>
+    <div class="card" id="dept-detail"></div>
+  </div>
+</div>
+
+<!-- SYSTEMS -->
+<div id="view-systems" class="view">
+  <div class="topbar">
+    <div><div class="ph">All Systems</div><div class="ps">Internal and external platforms</div></div>
+    <div class="tb-r"><button class="btn btn-pri" id="b-add-sys">+ Add System</button></div>
+  </div>
+  <div class="content"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="sys-grid"></div></div>
+</div>
+
+<!-- AUDIT -->
+<div id="view-audit" class="view">
+  <div class="topbar">
+    <div><div class="ph">Audit Log</div><div class="ps">All access changes</div></div>
+  </div>
+  <div class="content"><div class="card" id="audit-card"></div></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<div class="mbg" id="mbg">
+  <div class="mbox">
+    <div class="mh"><div class="mt" id="m-title">Modal</div><div class="mx" id="m-close">✕</div></div>
+    <div class="mb" id="m-body"></div>
+    <div class="mf" id="m-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="t-ico">✓</span><span id="t-msg"></span></div>
+
+<script>
+(function() {
+'use strict';
+
+// ── SYSTEMS ──────────────────────────────────────
+const SYS = [
+  {id:'aws',   n:'AWS',          i:'☁', c:'Internal'},
+  {id:'gh',    n:'GitHub',       i:'⌥', c:'Internal'},
+  {id:'jira',  n:'Jira',         i:'◈', c:'Internal'},
+  {id:'sup',   n:'Superset',     i:'📊',c:'Internal'},
+  {id:'crm',   n:'CRM',          i:'◉', c:'Internal'},
+  {id:'ga4',   n:'GA4',          i:'📈',c:'Analytics'},
+  {id:'figma', n:'Figma',        i:'✦', c:'Design'},
+  {id:'adobe', n:'Adobe CC',     i:'❐', c:'Design'},
+  {id:'shutt', n:'Shutterstock', i:'⬡', c:'Design'},
+  {id:'fb',    n:'Facebook Ads', i:'f', c:'Social'},
+  {id:'ig',    n:'Instagram',    i:'◎', c:'Social'},
+  {id:'sim',   n:'Similarweb',   i:'≈', c:'Analytics'},
+  {id:'apps',  n:'AppsFlyer',    i:'↗', c:'Analytics'},
+  {id:'gacct', n:'Google Acct',  i:'G', c:'Identity'},
+  {id:'sp',    n:'SharePoint',   i:'⬢', c:'Internal'},
+];
+
+const SYS_COL = {aws:'#f6ad55',gh:'#1a1917',jira:'#2563eb',sup:'#e94e3b',crm:'#7e22ce',ga4:'#f59e0b',figma:'#a259ff',adobe:'#f40f02',shutt:'#e00',fb:'#1877f2',ig:'#c13584',sim:'#ff6b00',apps:'#00a862',gacct:'#4285f4',sp:'#0078d4'};
+
+// ── HELPERS ───────────────────────────────────────
+function ini(n){ const p=n.replace(/[\(\（].*/,'').trim().split(/\s+/); return p.length>=2?(p[0][0]+p[p.length-1][0]).toUpperCase():n.slice(0,2).toUpperCase(); }
+function tc(team){ return 't-'+team.replace(/[^a-zA-Z]/g,''); }
+
+function dot(v, sid) {
+  if (sid==='crm') {
+    const m={br:['dot-w dot-crm','BR','CRM: BR clients'],kr:['dot-w dot-crm','KR','CRM: KR clients'],la:['dot-w dot-crm','LA','CRM: LA clients'],mn:['dot-w dot-crm','MN','CRM: MN clients'],nz:['dot-w dot-crm','NZ','CRM: NZ clients'],all:['dot-a dot-crm','ALL','CRM: All regions'],'-':['dot-n dot-crm','·','No CRM access']};
+    const [c,l,t]=m[v]||m['-'];
+    return `<div class="dot ${c}" title="${t}" style="margin:auto">${l}</div>`;
+  }
+  const m={a:['dot-a','A','Admin'],w:['dot-w','W','Write'],r:['dot-r','R','Read'],'-':['dot-n','·','None']};
+  const [c,l,t]=m[v]||m['-'];
+  return `<div class="dot ${c}" title="${t}" style="margin:auto">${l}</div>`;
+}
+
+function chip(label, cls){ return `<span class="chip ${cls||'c-gr'}" style="font-size:10.5px">${label}</span>`; }
+
+let toastTimer;
+function toast(ico, msg){
+  document.getElementById('t-ico').textContent=ico;
+  document.getElementById('t-msg').textContent=msg;
+  const el=document.getElementById('toast');
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── EMPLOYEES ─────────────────────────────────────
+// a: access map  a=admin w=write r=read -=none  crm=region code
+const EMP = [
+  // IT
+  {nm:'Hong Gou (Hong)',       team:'IT',         role:'IT Team',        a:{aws:'w',gh:'w',jira:'w',sup:'w',crm:'-',ga4:'r',figma:'r',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Jixiong Chen',          team:'IT',         role:'IT Team',        a:{aws:'w',gh:'w',jira:'w',sup:'w',crm:'-',ga4:'r',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Chun Feng (Phoenix)',    team:'IT',         role:'IT Team',        a:{aws:'w',gh:'w',jira:'w',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'MingjunDeng',            team:'IT',         role:'IT Team',        a:{aws:'w',gh:'w',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Xingyi Zhu (Ethan)',     team:'IT',         role:'IT Team',        a:{aws:'w',gh:'w',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Xinyi Yang',             team:'IT',         role:'IT Team',        a:{aws:'r',gh:'r',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Chenming Tang',          team:'IT',         role:'IT Team',        a:{aws:'r',gh:'r',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'lunyue chen',            team:'IT',         role:'IT Team',        a:{aws:'r',gh:'r',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Cong Wang',              team:'IT',         role:'IT Team',        a:{aws:'r',gh:'r',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Cheng Huang',            team:'IT',         role:'IT Team',        a:{aws:'r',gh:'-',jira:'r',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Junyi Wan',              team:'IT',         role:'IT Team',        a:{aws:'r',gh:'-',jira:'r',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Zhaoyang Zhu (Chako)',   team:'IT',         role:'IT Team',        a:{aws:'r',gh:'-',jira:'r',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Yunlong Du (Ryon)',      team:'IT',         role:'IT Team',        a:{aws:'r',gh:'r',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Wei Liu (Tom)',          team:'IT',         role:'IT Team',        a:{aws:'r',gh:'r',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  // Finance
+  {nm:'Winnie Dong',            team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'r',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Aria Wang',              team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Ziqi Gao (Alice)',       team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Jiawen Li (Vera)',       team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Wenni Yang (Moana)',     team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Jinchao Hou (Millie)',   team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Yirun Zeng (Richard)',   team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Change Yang',            team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Xuan Zhao',              team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Yasmine Sun',            team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Divi Wang',              team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Maggie Qian',            team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Ivy Sun',                team:'Finance',    role:'Finance Team',   a:{aws:'-',gh:'-',jira:'r',sup:'w',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  // Operation
+  {nm:'Yufan Wei',              team:'Operation',  role:'Admin except task', a:{aws:'r',gh:'r',jira:'a',sup:'w',crm:'all',ga4:'r',figma:'r',adobe:'-',shutt:'-',fb:'r',ig:'r',sim:'r',apps:'r',gacct:'w',sp:'w'}},
+  {nm:'Dingjue Hu (Molly)',     team:'Operation',  role:'Operation',      a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'all',ga4:'r',figma:'r',adobe:'r',shutt:'r',fb:'w',ig:'w',sim:'w',apps:'w',gacct:'w',sp:'r'}},
+  {nm:'Yanfei Chen (Faye)',     team:'Operation',  role:'Operation',      a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'all',ga4:'r',figma:'w',adobe:'w',shutt:'w',fb:'w',ig:'w',sim:'w',apps:'w',gacct:'w',sp:'r'}},
+  {nm:'Henry Heng',             team:'Operation',  role:'Operation',      a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'all',ga4:'r',figma:'r',adobe:'r',shutt:'r',fb:'w',ig:'w',sim:'r',apps:'w',gacct:'w',sp:'r'}},
+  {nm:'Qiwen Yuan (Liam)',      team:'Operation',  role:'Operation',      a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'all',ga4:'r',figma:'w',adobe:'w',shutt:'w',fb:'w',ig:'w',sim:'w',apps:'w',gacct:'w',sp:'r'}},
+  {nm:'Xiaoyan Chen (Kaia)',    team:'Operation',  role:'Operation',      a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'all',ga4:'r',figma:'w',adobe:'w',shutt:'w',fb:'w',ig:'w',sim:'r',apps:'w',gacct:'w',sp:'r'}},
+  {nm:'Quanhao Yu (Karl)',      team:'Operation',  role:'Operation',      a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'all',ga4:'r',figma:'r',adobe:'r',shutt:'r',fb:'w',ig:'w',sim:'r',apps:'w',gacct:'w',sp:'r'}},
+  {nm:'Hongxin He (Tammy)',     team:'Operation',  role:'Operation',      a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'all',ga4:'r',figma:'r',adobe:'r',shutt:'r',fb:'w',ig:'w',sim:'r',apps:'w',gacct:'w',sp:'r'}},
+  // Content
+  {nm:'Nikki Wang',             team:'Content',    role:'Content Lead',   a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'-',ga4:'r',figma:'w',adobe:'w',shutt:'w',fb:'r',ig:'r',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Qiumei Yuan (Jane)',     team:'Content',    role:'Content',        a:{aws:'-',gh:'-',jira:'r',sup:'r',crm:'-',ga4:'r',figma:'w',adobe:'w',shutt:'w',fb:'r',ig:'r',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Ling Yang (Amber)',      team:'Content',    role:'Content',        a:{aws:'-',gh:'-',jira:'r',sup:'r',crm:'-',ga4:'r',figma:'w',adobe:'w',shutt:'w',fb:'r',ig:'r',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  // HR
+  {nm:'Yaxuan Wang (Mia)',      team:'HR',         role:'HR Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'-',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'w'}},
+  // Management
+  {nm:'Paddy',                  team:'Management', role:'Administrator',  a:{aws:'a',gh:'a',jira:'a',sup:'a',crm:'all',ga4:'a',figma:'w',adobe:'r',shutt:'-',fb:'r',ig:'r',sim:'w',apps:'w',gacct:'a',sp:'a'}},
+  // Sales-KR
+  {nm:'Sunmi Joo',              team:'Sales-KR',   role:'KR Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'r',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'ZhiXiang Xu (Jihiang)',  team:'Sales-KR',   role:'KR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Mingxing Zhang (Star)',  team:'Sales-KR',   role:'KR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Qi Wang (Annie)',        team:'Sales-KR',   role:'KR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Sarah (Hoyeon) Kang',   team:'Sales-KR',   role:'Read Only',      a:{aws:'-',gh:'-',jira:'r',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'r',sp:'r'}},
+  {nm:'Pippin Hong',            team:'Sales-KR',   role:'Read Only',      a:{aws:'-',gh:'-',jira:'r',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'r',sp:'r'}},
+  {nm:'Jonathan Xiao',         team:'Sales-KR',   role:'KR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'r',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Alex Jin',               team:'Sales-KR',   role:'KR Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'kr',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  // Sales-BR
+  {nm:'Guilherme Rossi',        team:'Sales-BR',   role:'Country Head',   a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'br',ga4:'r',figma:'-',adobe:'-',shutt:'-',fb:'r',ig:'r',sim:'w',apps:'r',gacct:'w',sp:'w'}},
+  {nm:'Fabio Checchi',          team:'Sales-BR',   role:'Country Head',   a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'br',ga4:'r',figma:'-',adobe:'-',shutt:'-',fb:'r',ig:'r',sim:'w',apps:'r',gacct:'w',sp:'w'}},
+  {nm:'Gustavo Rezende',        team:'Sales-BR',   role:'BR Sales Mgr',   a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'br',ga4:'r',figma:'-',adobe:'-',shutt:'-',fb:'r',ig:'r',sim:'r',apps:'-',gacct:'w',sp:'w'}},
+  {nm:'Bruna Catarina',         team:'Sales-BR',   role:'BR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'r',ig:'r',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Evandro Martins',        team:'Sales-BR',   role:'BR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Leandro Maia Vitoriano', team:'Sales-BR',   role:'BR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Gabriel Santos Lima',    team:'Sales-BR',   role:'BR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Mariana Olek',           team:'Sales-BR',   role:'BR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Gustavo Rezende',        team:'Sales-BR',   role:'BR Sales',       a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Vitoria Arantes Lima',   team:'Sales-BR',   role:'BR Support',     a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Adriano Cesar R. Pardi', team:'Sales-BR',   role:'BR Sales',       a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'br',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  // Sales-LA
+  {nm:'Carlos Niño',            team:'Sales-LA',   role:'Country Head',   a:{aws:'-',gh:'-',jira:'w',sup:'w',crm:'la',ga4:'r',figma:'-',adobe:'-',shutt:'-',fb:'r',ig:'r',sim:'w',apps:'r',gacct:'w',sp:'w'}},
+  {nm:'Santiago Pérez',         team:'Sales-LA',   role:'LA Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'la',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Enrique Andrés Charry',  team:'Sales-LA',   role:'LA Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'la',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Alfonso Mauricio',       team:'Sales-LA',   role:'LA Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'la',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Daniel Yang',            team:'Sales-LA',   role:'NZ-KR Support',  a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'la',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'r',apps:'-',gacct:'w',sp:'r'}},
+  // Sales-MN
+  {nm:'Ganbat Munkhtur (Tim)',  team:'Sales-MN',   role:'MN Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'mn',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  {nm:'Ulziijargal J. (Ulzii)', team:'Sales-MN',   role:'MN Team',        a:{aws:'-',gh:'-',jira:'w',sup:'r',crm:'mn',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'-',apps:'-',gacct:'w',sp:'r'}},
+  // Sales-NZ
+  {nm:'Mark Fan',               team:'Sales-NZ',   role:'NZ Read-only',   a:{aws:'-',gh:'-',jira:'r',sup:'r',crm:'nz',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'r',apps:'-',gacct:'r',sp:'r'}},
+  {nm:'Yolanda Liu',            team:'Sales-NZ',   role:'NZ Read-only',   a:{aws:'-',gh:'-',jira:'r',sup:'r',crm:'nz',ga4:'-',figma:'-',adobe:'-',shutt:'-',fb:'-',ig:'-',sim:'r',apps:'-',gacct:'r',sp:'r'}},
+];
+
+document.getElementById('st-total').textContent = EMP.length;
+
+// ── DEPT CONFIG ───────────────────────────────────
+const DEPTS = [
+  {nm:'IT',         sys:['AWS','GitHub','Jira','Superset','SharePoint'],        risk:72, manager:'Hong Gou'},
+  {nm:'Finance',    sys:['Superset','CRM','Jira','SharePoint'],                 risk:25, manager:'Winnie Dong'},
+  {nm:'Operation',  sys:['Jira','Superset','CRM','Figma','Facebook Ads','GA4'], risk:60, manager:'Yufan Wei'},
+  {nm:'Content',    sys:['Figma','Adobe CC','Shutterstock','Jira','GA4'],       risk:35, manager:'Nikki Wang'},
+  {nm:'Sales-KR',   sys:['CRM (KR)','Jira','Superset','Similarweb'],           risk:30, manager:'Sunmi Joo'},
+  {nm:'Sales-BR',   sys:['CRM (BR)','Jira','Superset','Facebook Ads'],         risk:45, manager:'Guilherme Rossi'},
+  {nm:'Sales-LA',   sys:['CRM (LA)','Jira','Superset','Similarweb'],           risk:40, manager:'Carlos Niño'},
+  {nm:'Sales-MN',   sys:['CRM (MN)','Jira','Superset'],                        risk:30, manager:'Ganbat Munkhtur'},
+  {nm:'Sales-NZ',   sys:['CRM (NZ)','Jira','Superset','Similarweb'],           risk:20, manager:'Mark Fan'},
+  {nm:'HR',         sys:['Jira','SharePoint','Google Acct'],                    risk:20, manager:'Yaxuan Wang'},
+  {nm:'Management', sys:['All systems'],                                        risk:85, manager:'Paddy'},
+];
+
+// ── REVIEW DATA ───────────────────────────────────
+const REVIEW_TEAMS = [
+  {nm:'IT',         manager:'Hong Gou',     status:'completed', completed:14, total:14, flags:1},
+  {nm:'Finance',    manager:'Winnie Dong',  status:'completed', completed:13, total:13, flags:0},
+  {nm:'Operation',  manager:'Yufan Wei',    status:'completed', completed:8,  total:8,  flags:2},
+  {nm:'Content',    manager:'Nikki Wang',   status:'completed', completed:3,  total:3,  flags:1},
+  {nm:'Sales-KR',   manager:'Sunmi Joo',    status:'in_progress', completed:5, total:8, flags:2},
+  {nm:'Sales-BR',   manager:'Guilherme Rossi', status:'in_progress', completed:7, total:11, flags:1},
+  {nm:'Sales-LA',   manager:'Carlos Niño',  status:'pending', completed:0,  total:5,  flags:0},
+  {nm:'Sales-MN',   manager:'Ganbat Munkhtur', status:'pending', completed:0, total:2, flags:0},
+  {nm:'Sales-NZ',   manager:'Mark Fan',     status:'pending', completed:0,  total:2,  flags:0},
+  {nm:'HR',         manager:'Yaxuan Wang',  status:'pending', completed:0,  total:1,  flags:0},
+  {nm:'Management', manager:'Paddy',        status:'pending', completed:0,  total:2,  flags:0},
+];
+
+const REVIEW_FLAGS = [
+  {emp:'Yufan Wei',       team:'Operation',  sys:'Jira',     issue:'Admin access — no longer needed for role', severity:'high'},
+  {emp:'Yufan Wei',       team:'Operation',  sys:'Superset', issue:'Write access — confirm still required',     severity:'med'},
+  {emp:'Xinyi Yang',      team:'IT',         issue:'Inactive 90+ days — account may be dormant',              sys:'AWS', severity:'med'},
+  {emp:'Dingjue Hu',      team:'Operation',  sys:'Similarweb', issue:'Unused for 6 months',                    severity:'low'},
+  {emp:'Chun Feng',       team:'IT',         sys:'GitHub',   issue:'Admin level — needs justification',        severity:'high'},
+  {emp:'Carlos Niño',     team:'Sales-LA',   sys:'Facebook Ads', issue:'Write access — no recent activity',    severity:'med'},
+  {emp:'Bruna Catarina',  team:'Sales-BR',   sys:'Facebook Ads', issue:'Access not aligned with current role', severity:'low'},
+];
+
+const REVIEW_TIMELINE = [
+  {d:'Mar 1, 2026',  t:'Review cycle opened',             sub:'Q1 2026 quarterly review started',                         c:'b'},
+  {d:'Mar 3, 2026',  t:'Reminders sent to all managers',  sub:'9 team managers notified via email',                       c:'b'},
+  {d:'Mar 10, 2026', t:'IT team completed',               sub:'14/14 employees reviewed by Hong Gou',                     c:'g'},
+  {d:'Mar 11, 2026', t:'Finance team completed',          sub:'13/13 employees reviewed by Winnie Dong',                  c:'g'},
+  {d:'Mar 14, 2026', t:'Operation team completed',        sub:'2 flags raised — admin access under review',               c:'g'},
+  {d:'Mar 15, 2026', t:'Content team completed',          sub:'3/3 employees reviewed by Nikki Wang',                     c:'g'},
+  {d:'Mar 18, 2026', t:'Sales-KR review in progress',     sub:'5/8 done — Sunmi Joo reviewing',                          c:'a'},
+  {d:'Mar 18, 2026', t:'Sales-BR review in progress',     sub:'7/11 done — Guilherme Rossi reviewing',                   c:'a'},
+  {d:'Mar 31, 2026', t:'Review deadline',                 sub:'All teams must complete by this date',                     c:'gr'},
+];
+
+// ── OFFBOARDING ───────────────────────────────────
+const OFF = [
+  {
+    nm:'Chun Feng (Phoenix)', ini:'CF', team:'IT', role:'IT Team',
+    bg:'#dbeafe', tc:'#1e40af', risk:'high', last:'Mar 21, 2026',
+    checks:[
+      {t:'Disable AWS IAM user',       d:'Deactivate keys and remove policies', sys:'AWS',         auto:true},
+      {t:'Revoke GitHub org access',   d:'Remove from all repos and org',       sys:'GitHub',      auto:true},
+      {t:'Disable Jira account',       d:'Deactivate, reassign open tickets',   sys:'Jira',        auto:false},
+      {t:'Revoke Superset login',      d:'Remove from all dashboards',          sys:'Superset',    auto:true},
+      {t:'Suspend Google Workspace',   d:'Disable account and revoke tokens',   sys:'Google Acct', auto:true},
+      {t:'Remove SharePoint access',   d:'Revoke all site permissions',         sys:'SharePoint',  auto:false},
+    ]
+  },
+  {
+    nm:'Yanfei Chen (Faye)', ini:'YC', team:'Operation', role:'Operation',
+    bg:'#f5f3ff', tc:'#5b21b6', risk:'med', last:'Mar 24, 2026',
+    checks:[
+      {t:'Revoke Figma seat',          d:'Remove from team, recover licence',   sys:'Figma',       auto:true},
+      {t:'Remove Adobe CC licence',    d:'Unassign from user account',          sys:'Adobe CC',    auto:false},
+      {t:'Remove Shutterstock user',   d:'Remove from team subscription',       sys:'Shutterstock',auto:false},
+      {t:'Revoke Facebook Ads access', d:'Remove Business Manager role',        sys:'Facebook Ads',auto:false},
+      {t:'Remove Instagram access',    d:'Revoke page contributor role',        sys:'Instagram',   auto:false},
+      {t:'Disable Superset login',     d:'Remove from all dashboards',          sys:'Superset',    auto:true},
+      {t:'Suspend Google Workspace',   d:'Disable account and revoke tokens',   sys:'Google Acct', auto:true},
+    ]
+  },
+];
+
+let offSel=0, offChk=[[],[]];
+
+const REQUESTS = [
+  {id:'REQ-058',nm:'Aria Wang',    team:'Finance',   sys:'GA4',          lvl:'read',  time:'2h ago',    reason:'Verify traffic data for monthly finance report'},
+  {id:'REQ-057',nm:'Alex Jin',     team:'Sales-KR',  sys:'Similarweb',   lvl:'read',  time:'4h ago',    reason:'Competitor analysis for KR market Q2 expansion'},
+  {id:'REQ-056',nm:'Bruna Catarina',team:'Sales-BR', sys:'Facebook Ads', lvl:'write', time:'Yesterday', reason:'Managing paid social campaigns for Brazilian market'},
+];
+
+const AUDIT_LOG = [
+  {ts:'2026-03-18 14:23',user:'Yanfei Chen',    action:'Access granted',           sys:'Figma',       by:'IT Admin', type:'grant'},
+  {ts:'2026-03-18 11:05',user:'Chun Feng',      action:'Offboarding started',      sys:'All systems', by:'IT Admin', type:'revoke'},
+  {ts:'2026-03-17 16:40',user:'Gustavo Rezende',action:'Upgraded to write access', sys:'Superset',    by:'Guilherme Rossi', type:'change'},
+  {ts:'2026-03-17 09:12',user:'Maggie Qian',    action:'Access granted',           sys:'Superset',    by:'IT Admin', type:'grant'},
+  {ts:'2026-03-15 11:30',user:'Paddy',          action:'Admin access confirmed',   sys:'AWS',         by:'IT Admin', type:'change'},
+  {ts:'2026-03-14 09:00',user:'Bruna Catarina', action:'Access revoked',           sys:'GitHub',      by:'IT Admin', type:'revoke'},
+  {ts:'2026-03-11 14:30',user:'Daniel Yang',    action:'Access granted',           sys:'Similarweb',  by:'Carlos Niño', type:'grant'},
+];
+
+// ── NAVIGATION ────────────────────────────────────
+let curView = 'matrix';
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('on'));
+  document.getElementById('view-'+v).classList.add('on');
+  document.querySelectorAll('.ni').forEach(el => el.classList.toggle('on', el.dataset.v===v));
+  curView = v;
+  const fn = {people:renderPeople, sales:renderSales, review:renderReview, offboard:renderOff, requests:renderRequests, depts:renderDepts, systems:renderSystems, audit:renderAudit};
+  if (fn[v]) fn[v]();
+}
+
+// ── ACCESS MATRIX ─────────────────────────────────
+let mxFilter = 'all';
+function renderMatrix() {
+  const emps = mxFilter==='all' ? EMP : EMP.filter(e=>e.team===mxFilter);
+  let h = '<thead><tr><th>Employee</th><th>Team</th>';
+  SYS.forEach(s => { h+=`<th class="ctr"><div class="sico">${s.i}</div><span class="snm">${s.n}</span></th>`; });
+  h += '</tr></thead><tbody>';
+  emps.forEach(e => {
+    h += `<tr><td><div class="pc"><div class="av ${tc(e.team)}">${ini(e.nm)}</div><div style="font-size:12.5px;font-weight:500">${e.nm}</div></div></td>`;
+    h += `<td>${chip(e.team, 'c-gr')}</td>`;
+    SYS.forEach(s => { h+=`<td style="text-align:center;padding:8px 4px">${dot(e.a[s.id]||'-', s.id)}</td>`; });
+    h += '</tr>';
+  });
+  h += '</tbody>';
+  document.getElementById('mtbl').innerHTML = h;
+}
+
+// ── PEOPLE ────────────────────────────────────────
+function renderPeople() {
+  const q = document.getElementById('pq').value.toLowerCase();
+  const tf = document.getElementById('pt').value;
+  const sel = document.getElementById('pt');
+  if (sel.options.length <= 1) {
+    [...new Set(EMP.map(e=>e.team))].sort().forEach(t => {
+      const o = document.createElement('option'); o.value=t; o.textContent=t; sel.appendChild(o);
+    });
+  }
+  const filtered = EMP.filter(e => (!q || e.nm.toLowerCase().includes(q) || e.team.toLowerCase().includes(q)) && (!tf || e.team===tf));
+  let h = '<table class="tbl"><thead><tr><th>Name</th><th>Team</th><th>Role</th><th>Active Systems</th></tr></thead><tbody>';
+  filtered.forEach(e => {
+    const cnt = SYS.filter(s=>e.a[s.id]&&e.a[s.id]!=='-').length;
+    h += `<tr><td><div class="pc"><div class="av ${tc(e.team)}">${ini(e.nm)}</div><div style="font-size:12.5px;font-weight:500">${e.nm}</div></div></td>
+      <td>${chip(e.team,'c-gr')}</td>
+      <td style="font-size:11.5px;color:var(--t3)">${e.role}</td>
+      <td>${chip(cnt+' system'+(cnt!==1?'s':''), cnt>8?'c-r':cnt>4?'c-a':'c-g')}</td></tr>`;
+  });
+  h += '</tbody></table>';
+  document.getElementById('people-card').innerHTML = h;
+}
+
+// ── SALES OVERVIEW ────────────────────────────────
+const SALES_TEAMS = ['Sales-KR','Sales-BR','Sales-LA','Sales-MN','Sales-NZ'];
+const SALES_META = {
+  'Sales-KR': {label:'Korea',      flag:'🇰🇷', col:'#92600a', bg:'#fef3e2', crm:'KR'},
+  'Sales-BR': {label:'Brazil',     flag:'🇧🇷', col:'#831843', bg:'#fce7f3', crm:'BR'},
+  'Sales-LA': {label:'Latin Am.',  flag:'🌎',  col:'#166534', bg:'#dcfce7', crm:'LA'},
+  'Sales-MN': {label:'Mongolia',   flag:'🇲🇳', col:'#7c4a00', bg:'#fff7ed', crm:'MN'},
+  'Sales-NZ': {label:'New Zealand',flag:'🇳🇿', col:'#334155', bg:'#f1f5f9', crm:'NZ'},
+};
+
+function renderSales() {
+  let h = '<div class="sales-grid">';
+  SALES_TEAMS.forEach(team => {
+    const m = SALES_META[team];
+    const emps = EMP.filter(e=>e.team===team);
+    const sysCnt = SYS.filter(s=>emps.some(e=>e.a[s.id]&&e.a[s.id]!=='-')).length + 1;
+    h += `<div class="card" style="padding:16px;border-top:3px solid ${m.col}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="font-size:20px">${m.flag}</span>
+        <div><div style="font-size:13px;font-weight:600">${m.label}</div><div style="font-size:10px;color:var(--t3)">${team}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div style="background:var(--sur2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:${m.col}">${emps.length}</div>
+          <div style="font-size:9.5px;color:var(--t3)">Members</div>
+        </div>
+        <div style="background:var(--sur2);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:${m.col}">${sysCnt}</div>
+          <div style="font-size:9.5px;color:var(--t3)">Systems</div>
+        </div>
+      </div>
+      <div style="font-size:9.5px;color:var(--t3);margin-bottom:4px">CRM Data Scope</div>
+      <div style="background:${m.bg};border-radius:5px;padding:5px 8px;font-size:11px;font-weight:600;color:${m.col}">◉ ${m.crm} clients only</div>
+    </div>`;
+  });
+  h += '</div>';
+
+  // Shared systems
+  h += `<div class="card" style="margin-bottom:16px">
+    <div class="ch"><div><div class="ct">Shared Systems</div><div class="cs">All sales teams use these · CRM data is region-scoped</div></div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr)">`;
+  [{n:'CRM',i:'◉',d:'Self-built · region-scoped data',special:true},{n:'Jira',i:'◈',d:'Task management'},{n:'Superset',i:'📊',d:'Dashboards & reporting'},{n:'SharePoint',i:'⬢',d:'Document management'}].forEach((s,idx) => {
+    h += `<div style="padding:14px 16px;${idx>0?'border-left:1px solid var(--bdr)':''}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+        <span style="font-size:15px">${s.i}</span>
+        <div style="font-size:13px;font-weight:600">${s.n}</div>
+        ${s.special?'<span class="chip c-a" style="font-size:9.5px">Custom</span>':''}
+      </div>
+      <div style="font-size:11px;color:var(--t3);margin-bottom:${s.special?'6':'0'}px">${s.d}</div>
+      ${s.special?`<div style="display:flex;flex-wrap:wrap;gap:3px">${SALES_TEAMS.map(t=>`<span style="padding:2px 6px;border-radius:3px;font-size:9.5px;background:${SALES_META[t].bg};color:${SALES_META[t].col};font-weight:500">${SALES_META[t].crm}</span>`).join('')}<span style="padding:2px 6px;border-radius:3px;font-size:9.5px;background:var(--redbg);color:var(--red);font-weight:500">+ALL</span></div>`:''}
+    </div>`;
+  });
+  h += '</div></div>';
+
+  // Member tables
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
+  SALES_TEAMS.forEach(team => {
+    const m = SALES_META[team];
+    const emps = EMP.filter(e=>e.team===team);
+    h += `<div class="card">
+      <div class="ch" style="border-left:3px solid ${m.col}">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">${m.flag}</span>
+          <div><div class="ct">${m.label}</div><div class="cs">CRM scope: ${m.crm} clients · ${emps.length} members</div></div>
+        </div>
+      </div>`;
+    emps.forEach(e => {
+      const cnt = SYS.filter(s=>e.a[s.id]&&e.a[s.id]!=='-').length;
+      h += `<div class="mrow">
+        <div class="av" style="background:${m.bg};color:${m.col}">${ini(e.nm)}</div>
+        <div style="flex:1"><div style="font-size:12px;font-weight:500">${e.nm}</div><div style="font-size:10.5px;color:var(--t3)">${e.role}</div></div>
+        ${chip(cnt+' sys','c-gr')}
+        <span style="padding:2px 7px;border-radius:3px;font-size:9.5px;background:${m.bg};color:${m.col};font-weight:500;margin-left:6px">CRM:${m.crm}</span>
+      </div>`;
+    });
+    h += '</div>';
+  });
+  h += '</div>';
+  document.getElementById('sales-content').innerHTML = h;
+}
+
+// ── ACCESS REVIEW ─────────────────────────────────
+function renderReview() {
+  // Team status table
+  let th = '';
+  REVIEW_TEAMS.forEach(t => {
+    const pct = t.total>0 ? Math.round(t.completed/t.total*100) : 0;
+    const sc = t.status==='completed'?'c-g':t.status==='in_progress'?'c-a':'c-gr';
+    const sl = t.status==='completed'?'Completed':t.status==='in_progress'?'In progress':'Pending';
+    th += `<div class="rv-row">
+      <div style="min-width:100px">${chip(t.nm,'c-gr')}</div>
+      <div style="font-size:12px;color:var(--t2);min-width:130px">${t.manager}</div>
+      <div style="flex:1;padding:0 16px">
+        <div class="rv-progress"><div class="rv-bar" style="width:${pct}%;background:${t.status==='completed'?'var(--grn)':t.status==='in_progress'?'var(--amb)':'var(--bdr2)'}"></div></div>
+        <div style="font-size:10px;color:var(--t3)">${t.completed}/${t.total} reviewed</div>
+      </div>
+      ${chip(sl,sc)}
+      ${t.flags>0?`<span class="chip c-r" style="margin-left:6px;font-size:10px">${t.flags} flag${t.flags>1?'s':''}</span>`:''}
+      <button class="btn btn-def btn-sm rv-remind-btn" style="margin-left:8px" data-team="${t.nm}" ${t.status==='completed'?'disabled style="opacity:.4"':''}>
+        ${t.status==='completed'?'Done':'Remind'}
+      </button>
+    </div>`;
+  });
+  document.getElementById('rv-teams').innerHTML = th;
+
+  // Flags
+  let fh = '';
+  REVIEW_FLAGS.forEach((f,i) => {
+    const sc = f.severity==='high'?'c-r':f.severity==='med'?'c-a':'c-gr';
+    fh += `<div class="rv-row">
+      <div class="pc" style="min-width:160px">
+        <div class="av ${tc(f.team)}" style="width:22px;height:22px;font-size:9px">${ini(f.emp)}</div>
+        <div style="font-size:12px;font-weight:500">${f.emp}</div>
+      </div>
+      <div style="font-size:11px;color:var(--t2);flex:1;padding:0 12px">${f.issue}</div>
+      ${chip(f.sys,'c-gr')}
+      ${chip(f.severity,sc)}
+      <div style="display:flex;gap:6px;margin-left:8px">
+        <button class="btn btn-ok btn-sm rv-fix-btn" data-idx="${i}">Resolve</button>
+        <button class="btn btn-def btn-sm rv-ign-btn" data-idx="${i}">Ignore</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('rv-flags').innerHTML = fh;
+
+  // Timeline
+  let tlh = '';
+  REVIEW_TIMELINE.forEach(t => {
+    tlh += `<div class="tl-item">
+      <div class="tl-dot ${t.c}"></div>
+      <div class="tl-body">
+        <div class="tl-t">${t.t}</div>
+        <div class="tl-d">${t.d} · ${t.sub}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('rv-timeline').innerHTML = tlh;
+
+  // Bind review buttons
+  document.querySelectorAll('.rv-remind-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!btn.disabled) toast('📧', `Reminder sent to ${btn.dataset.team} manager`);
+    });
+  });
+  document.querySelectorAll('.rv-fix-btn').forEach(btn => {
+    btn.addEventListener('click', () => { toast('✓', 'Flag marked as resolved'); btn.closest('.rv-row').style.opacity='.4'; });
+  });
+  document.querySelectorAll('.rv-ign-btn').forEach(btn => {
+    btn.addEventListener('click', () => { toast('—', 'Flag ignored'); btn.closest('.rv-row').style.opacity='.4'; });
+  });
+}
+
+// ── OFFBOARDING ───────────────────────────────────
+function renderOff() {
+  let h = '';
+  OFF.forEach((c,i) => {
+    const prog = offChk[i].length;
+    h += `<div class="ecard ${c.risk==='high'?'rh':'rm'} ${i===offSel?'sel':''}" data-oi="${i}">
+      <div class="ec-top">
+        <div class="av av-lg" style="background:${c.bg};color:${c.tc}">${c.ini}</div>
+        <div style="flex:1"><div class="ec-nm">${c.nm}</div><div class="ec-rl">${c.role} · ${c.team}</div></div>
+        ${chip(c.risk==='high'?'High risk':'Med risk', c.risk==='high'?'c-r':'c-a')}
+      </div>
+      <div class="ec-tags">${c.checks.map((ck,j)=>`<span class="chip c-gr" style="font-size:9.5px;${offChk[i].includes(j)?'text-decoration:line-through;opacity:.5;background:var(--grnbg);color:var(--grn)':''}">${ck.sys}</span>`).join('')}</div>
+      <div class="ec-meta">
+        <div class="ecm">Last day: <span class="ecmv">${c.last}</span></div>
+        <div class="ecm" style="margin-left:auto">Progress: <span class="ecmv">${prog}/${c.checks.length}</span></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('off-cards').innerHTML = h;
+
+  // Bind card clicks
+  document.querySelectorAll('[data-oi]').forEach(el => {
+    el.addEventListener('click', () => { offSel=parseInt(el.dataset.oi); renderOff(); });
+  });
+
+  renderChecklist();
+}
+
+function renderChecklist() {
+  const c = OFF[offSel];
+  document.getElementById('cl-title').textContent = `${c.nm} — Access Revocation Checklist`;
+  document.getElementById('b-rev-all').style.display = '';
+  let h = '';
+  c.checks.forEach((ck,i) => {
+    const done = offChk[offSel].includes(i);
+    h += `<div class="cli ${done?'done':''}">
+      <div class="cl-chk" data-ci="${i}">${done?'✓':''}</div>
+      <div class="cl-b">
+        <div class="cl-t">${ck.t}</div>
+        <div class="cl-d">${ck.d}</div>
+        <span class="cl-tag">${SYS.find(s=>s.n===ck.sys)?.i||'⬡'} ${ck.sys}</span>
+      </div>
+      <div class="cl-act">
+        ${done
+          ? chip('Revoked','c-g')
+          : `<button class="btn btn-def btn-sm" data-ri="${i}">${ck.auto?'⚡ Auto':'Mark done'}</button>`}
+      </div>
+    </div>`;
+  });
+  document.getElementById('cl-body').innerHTML = h;
+
+  document.querySelectorAll('[data-ci]').forEach(el => {
+    el.addEventListener('click', () => {
+      const i=parseInt(el.dataset.ci), arr=offChk[offSel], x=arr.indexOf(i);
+      if(x===-1) arr.push(i); else arr.splice(x,1);
+      renderOff();
+    });
+  });
+  document.querySelectorAll('[data-ri]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const i=parseInt(el.dataset.ri);
+      if(!offChk[offSel].includes(i)) offChk[offSel].push(i);
+      toast('✓', `${OFF[offSel].checks[i].sys} access revoked`);
+      renderOff();
+    });
+  });
+}
+
+// ── REQUESTS ─────────────────────────────────────
+let reqList = [...REQUESTS];
+function renderRequests() {
+  if (!reqList.length) {
+    document.getElementById('req-card').innerHTML = '<div class="ch"><div class="ct">Pending Requests</div></div><div style="padding:32px;text-align:center;color:var(--t3)">No pending requests</div>';
+    return;
+  }
+  let h = '<div class="ch"><div class="ct">Pending Requests</div></div>';
+  h += '<table class="tbl"><thead><tr><th>Requester</th><th>System</th><th>Level</th><th>Reason</th><th>Submitted</th><th style="text-align:right">Action</th></tr></thead><tbody>';
+  reqList.forEach((r,i) => {
+    h += `<tr>
+      <td><div class="pc"><div class="av ${tc(r.team)}" style="font-size:9px">${ini(r.nm)}</div><div><div style="font-size:12.5px;font-weight:500">${r.nm}</div><div style="font-size:10px;color:var(--t3)">${r.team}</div></div></div></td>
+      <td style="font-size:12.5px">${r.sys}</td>
+      <td>${chip(r.lvl,r.lvl==='admin'?'c-r':r.lvl==='write'?'c-a':'c-b')}</td>
+      <td style="font-size:11.5px;color:var(--t2);max-width:200px">${r.reason}</td>
+      <td style="font-size:11.5px;color:var(--t3)">${r.time}</td>
+      <td style="text-align:right"><div style="display:flex;gap:6px;justify-content:flex-end">
+        <button class="btn btn-ok btn-sm req-ok" data-i="${i}">✓ Approve</button>
+        <button class="btn btn-ng btn-sm req-no" data-i="${i}">✕ Reject</button>
+      </div></td>
+    </tr>`;
+  });
+  h += '</tbody></table>';
+  document.getElementById('req-card').innerHTML = h;
+  document.querySelectorAll('.req-ok').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i=parseInt(btn.dataset.i);
+      toast('✓', `Access approved for ${reqList[i].nm}`);
+      reqList.splice(i,1);
+      document.getElementById('nb-req').textContent = reqList.length||'';
+      renderRequests();
+    });
+  });
+  document.querySelectorAll('.req-no').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i=parseInt(btn.dataset.i);
+      toast('✕', `Request rejected for ${reqList[i].nm}`);
+      reqList.splice(i,1);
+      document.getElementById('nb-req').textContent = reqList.length||'';
+      renderRequests();
+    });
+  });
+}
+
+// ── DEPARTMENTS ───────────────────────────────────
+let selDept = 0;
+function renderDepts() {
+  let h = '';
+  DEPTS.forEach((d,i) => {
+    const cnt = EMP.filter(e=>e.nm.includes(d.nm) || e.team===d.nm).length || EMP.filter(e=>e.team===d.nm).length;
+    const rc = d.risk>70?'var(--red)':d.risk>40?'var(--amb)':'var(--grn)';
+    h += `<div class="dc ${i===selDept?'on':''}" data-di="${i}">
+      <div class="dc-h"><div class="dc-nm">${d.nm}</div><div class="dc-cnt">${EMP.filter(e=>e.team===d.nm).length} members</div></div>
+      <div class="dc-tags">${d.sys.map(s=>`<span class="dtag">${s}</span>`).join('')}</div>
+      <div class="dbar-w">
+        <div class="dbar-l"><span>Access Risk</span><span>${d.risk}%</span></div>
+        <div class="dbar"><div class="dbar-f" style="width:${d.risk}%;background:${rc}"></div></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('dept-grid').innerHTML = h;
+  renderDeptDetail();
+  document.querySelectorAll('[data-di]').forEach(el => {
+    el.addEventListener('click', () => { selDept=parseInt(el.dataset.di); renderDepts(); });
+  });
+}
+
+function renderDeptDetail() {
+  const d = DEPTS[selDept];
+  const emps = EMP.filter(e=>e.team===d.nm);
+  let h = `<div class="ch"><div><div class="ct">${d.nm} · Members</div><div class="cs">${emps.length} people · Manager: ${d.manager}</div></div></div>`;
+  if (!emps.length) { h+='<div style="padding:32px;text-align:center;color:var(--t3)">No members</div>'; }
+  else {
+    emps.forEach(e => {
+      const actSys = SYS.filter(s=>e.a[s.id]&&e.a[s.id]!=='-');
+      h += `<div class="mrow">
+        <div class="av ${tc(e.team)}">${ini(e.nm)}</div>
+        <div><div style="font-size:12.5px;font-weight:500">${e.nm}</div><div style="font-size:10.5px;color:var(--t3)">${e.role}</div></div>
+        <div class="mrow-sys">${actSys.map(s=>`<span class="dtag">${s.i} ${s.n}</span>`).join('')}</div>
+        <button class="btn btn-def btn-sm dept-edit" style="flex-shrink:0;margin-left:8px" data-nm="${ini(e.nm)}">Edit</button>
+      </div>`;
+    });
+  }
+  document.getElementById('dept-detail').innerHTML = h;
+  document.querySelectorAll('.dept-edit').forEach(btn => {
+    btn.addEventListener('click', () => toast('→', `Opening access profile…`));
+  });
+}
+
+// ── SYSTEMS ───────────────────────────────────────
+function renderSystems() {
+  let h = '';
+  SYS.forEach(s => {
+    const uc = EMP.filter(e=>e.a[s.id]&&e.a[s.id]!=='-').length;
+    const ac = EMP.filter(e=>e.a[s.id]==='a').length;
+    const col = SYS_COL[s.id]||'#888';
+    h += `<div class="card" style="padding:15px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+        <div style="width:32px;height:32px;border-radius:6px;background:${col}20;border:1px solid ${col}30;display:flex;align-items:center;justify-content:center;font-size:14px">${s.i}</div>
+        <div><div style="font-size:13px;font-weight:600">${s.n}</div><div style="font-size:10px;color:var(--t3)">${s.c}</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+        <span style="font-size:11px;color:var(--t2)">${uc} user${uc!==1?'s':''}</span>
+        ${ac>0?chip(ac+' admin','c-r'):chip('Active','c-g')}
+      </div>
+      <div style="height:3px;background:var(--sur3);border-radius:2px">
+        <div style="height:100%;width:${Math.round(uc/EMP.length*100)}%;background:${col};border-radius:2px;transition:width .4s"></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('sys-grid').innerHTML = h;
+}
+
+// ── AUDIT ─────────────────────────────────────────
+function renderAudit() {
+  const tc2={grant:'var(--grn)',revoke:'var(--red)',change:'var(--amb)'};
+  let h = '<div class="ch"><div class="ct">Recent Activity</div><div class="cs">All access changes</div></div>';
+  h += '<table class="tbl"><thead><tr><th>Timestamp</th><th>Employee</th><th>Action</th><th>System</th><th>By</th></tr></thead><tbody>';
+  AUDIT_LOG.forEach(a => {
+    h+=`<tr><td style="font-size:11px;color:var(--t3);white-space:nowrap">${a.ts}</td><td style="font-size:12.5px;font-weight:500">${a.user}</td><td style="color:${tc2[a.type]||'var(--t2)'};font-size:12.5px">${a.action}</td><td style="font-size:12.5px">${a.sys}</td><td style="font-size:11px;color:var(--t3)">${a.by}</td></tr>`;
+  });
+  h += '</tbody></table>';
+  document.getElementById('audit-card').innerHTML = h;
+}
+
+// ── MODAL ─────────────────────────────────────────
+function openModal(title, bodyHTML, okLabel, onOk) {
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-body').innerHTML = bodyHTML;
+  const mf = document.getElementById('m-foot');
+  mf.innerHTML = '';
+  const c = document.createElement('button'); c.className='btn btn-def'; c.textContent='Cancel';
+  c.addEventListener('click', closeModal);
+  const o = document.createElement('button'); o.className='btn btn-pri'; o.textContent=okLabel;
+  o.addEventListener('click', () => { closeModal(); if(onOk) onOk(); });
+  mf.appendChild(c); mf.appendChild(o);
+  document.getElementById('mbg').classList.add('open');
+}
+function closeModal() { document.getElementById('mbg').classList.remove('open'); }
+
+const TEAMS_LIST = [...new Set(EMP.map(e=>e.team))].sort();
+const SYS_OPTS = SYS.map(s=>`<option>${s.n}</option>`).join('');
+const TEAM_OPTS = TEAMS_LIST.map(t=>`<option>${t}</option>`).join('');
+const SYS_CHECKS = SYS.map(s=>`<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2);cursor:pointer;padding:3px 7px;background:var(--sur2);border:1px solid var(--bdr);border-radius:4px"><input type="checkbox" style="margin:0"> ${s.i} ${s.n}</label>`).join('');
+
+function modalAddEmp() {
+  openModal('Add Employee',
+    `<div class="fr"><div class="fg"><div class="fl">Full Name</div><input class="fi" placeholder="e.g. Jane Smith"></div><div class="fg"><div class="fl">Team</div><select class="fsel">${TEAM_OPTS}</select></div></div>
+     <div class="fr"><div class="fg"><div class="fl">Role / Title</div><input class="fi" placeholder="e.g. KR Support"></div><div class="fg"><div class="fl">Manager</div><input class="fi" placeholder="Manager name"></div></div>
+     <div class="fg"><div class="fl">Grant Initial Access</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${SYS_CHECKS}</div></div>`,
+    'Add Employee', () => toast('✓', 'Employee added — welcome email sent'));
+}
+
+function modalStartOff() {
+  const empOpts = EMP.map(e=>`<option>${e.nm}</option>`).join('');
+  openModal('Start Offboarding',
+    `<div class="fg"><div class="fl">Employee</div><select class="fsel"><option value="">Select employee…</option>${empOpts}</select></div>
+     <div class="fr"><div class="fg"><div class="fl">Last Working Day</div><input class="fi" type="date"></div><div class="fg"><div class="fl">Reason</div><select class="fsel"><option>Resignation</option><option>Redundancy</option><option>Contract end</option><option>Other</option></select></div></div>
+     <div class="fg"><div class="fl">Handover Notes</div><textarea class="ftxt" placeholder="Any special instructions…"></textarea></div>
+     <div class="alert al-i" style="margin:0">ℹ A revocation checklist will be auto-generated from current access.</div>`,
+    'Start Offboarding', () => toast('↩', 'Offboarding case created'));
+}
+
+function modalAddSys() {
+  openModal('Add System',
+    `<div class="fr"><div class="fg"><div class="fl">System Name</div><input class="fi" placeholder="e.g. Notion"></div><div class="fg"><div class="fl">Category</div><select class="fsel"><option>Internal</option><option>Analytics</option><option>Design</option><option>Social</option><option>Identity</option></select></div></div>
+     <div class="fr"><div class="fg"><div class="fl">Admin Contact</div><input class="fi" placeholder="Admin name"></div><div class="fg"><div class="fl">Auto-revoke</div><select class="fsel"><option>Yes (SSO / API)</option><option>Manual only</option></select></div></div>`,
+    'Add System', () => toast('✓', 'System added to registry'));
+}
+
+function modalNewReq() {
+  openModal('New Access Request',
+    `<div class="fr"><div class="fg"><div class="fl">Requester</div><input class="fi" placeholder="Your name"></div><div class="fg"><div class="fl">System</div><select class="fsel">${SYS_OPTS}</select></div></div>
+     <div class="fr"><div class="fg"><div class="fl">Access Level</div><select class="fsel"><option>Read-only</option><option>Read / Write</option><option>Admin</option></select></div></div>
+     <div class="fg"><div class="fl">Business Justification</div><textarea class="ftxt" placeholder="Why is this access needed?"></textarea></div>`,
+    'Submit Request', () => toast('✓', 'Request submitted for approval'));
+}
+
+function modalStartReview() {
+  openModal('Schedule Access Review',
+    `<div class="fr"><div class="fg"><div class="fl">Review Cycle</div><select class="fsel"><option>Q2 2026 (Jun–Aug)</option><option>Q3 2026 (Sep–Nov)</option><option>Q4 2026 (Dec–Feb)</option></select></div><div class="fg"><div class="fl">Due Date</div><input class="fi" type="date" value="2026-06-30"></div></div>
+     <div class="fg"><div class="fl">Notify Managers</div><select class="fsel"><option>2 weeks before</option><option>1 week before</option><option>On start date</option></select></div>
+     <div class="fg"><div class="fl">Review Scope</div><select class="fsel"><option>All teams</option><option>Sales teams only</option><option>High-risk accounts only</option></select></div>
+     <div class="alert al-i" style="margin:0">ℹ Each team manager will receive an email with a link to review their team's access.</div>`,
+    'Schedule Review', () => toast('✓', 'Q2 2026 review scheduled — managers will be notified Jun 1'));
+}
+
+// ── INIT & EVENT BINDING ──────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+
+  // Nav
+  document.querySelectorAll('.ni[data-v]').forEach(el => {
+    el.addEventListener('click', () => showView(el.dataset.v));
+  });
+
+  // Matrix tabs
+  document.querySelectorAll('#mx-tabs .tab').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('#mx-tabs .tab').forEach(t=>t.classList.remove('on'));
+      el.classList.add('on');
+      mxFilter = el.dataset.t;
+      renderMatrix();
+    });
+  });
+
+  // Topbar buttons
+  document.getElementById('b-add-emp').addEventListener('click', modalAddEmp);
+  document.getElementById('b-add-emp2').addEventListener('click', modalAddEmp);
+  document.getElementById('b-add-emp3').addEventListener('click', modalAddEmp);
+  document.getElementById('b-add-sales').addEventListener('click', modalAddEmp);
+  document.getElementById('b-start-off').addEventListener('click', modalStartOff);
+  document.getElementById('b-add-sys').addEventListener('click', modalAddSys);
+  document.getElementById('b-new-req').addEventListener('click', modalNewReq);
+  document.getElementById('b-rv-export').addEventListener('click', () => toast('↓', 'Review report exported'));
+  document.getElementById('b-rv-remind').addEventListener('click', () => toast('📧', 'Reminders sent to all pending managers'));
+
+  // Revoke all
+  document.getElementById('b-rev-all').addEventListener('click', () => {
+    const c=OFF[offSel]; offChk[offSel]=c.checks.map((_,i)=>i);
+    toast('⚡', `All ${c.checks.length} systems revoked for ${c.nm}`);
+    renderOff();
+  });
+
+  // Alert link → review
+  document.getElementById('go-review').addEventListener('click', () => showView('review'));
+
+  // Modal close
+  document.getElementById('m-close').addEventListener('click', closeModal);
+  document.getElementById('mbg').addEventListener('click', e => { if(e.target===document.getElementById('mbg')) closeModal(); });
+
+  // People search
+  document.getElementById('pq').addEventListener('input', renderPeople);
+  document.getElementById('pt').addEventListener('change', renderPeople);
+
+  // Schedule next review button (in review view)
+  document.getElementById('b-rv-remind').addEventListener('click', () => toast('📧', 'Reminders sent to all pending managers'));
+
+  // Init
+  renderMatrix();
+  renderOff();
+
+});
+})();
+</script>
+</body>
+</html>
